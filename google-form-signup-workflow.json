@@ -1,0 +1,207 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c34ae93c-3125-423e-b39c-5cc2ceee5f73",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "969a202f-3130-432c-9a35-7189bf005044",
+      "name": "Webhook",
+      "webhookId": "c34ae93c-3125-423e-b39c-5cc2ceee5f73"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body['Email Address'] }}",
+        "subject": "RESPONSE",
+        "message": "=HELLO  {{ $json.body['Full Name'] }} THANK YOU FOR FILLING THE FORM .JEOOOO MURSHAD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f884e45b-8937-47a0-9d92-06e86afbac86",
+      "name": "Send a message",
+      "webhookId": "e4414778-8b5d-4459-ba13-dde804edf3e3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FoxxVfUBoYiegwu4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4d980b20-34d6-4d66-9bb7-7e1e6ad05b34",
+              "leftValue": "={{ $('Webhook').item.json.body['Email Address'] }}",
+              "rightValue": "gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "notEndsWith"
+              }
+            },
+            {
+              "id": "b9376882-e63f-41fe-97df-11914772e556",
+              "leftValue": "={{ $('Webhook').item.json.body['Email Address'] }}",
+              "rightValue": "hotmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "notEndsWith"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "d750b66d-d2d7-4b6e-9d3b-1ec28e956f28",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1teCb1RneLWHHLVPdpXQE2m6EOGfbhEAt-8KqSgxas-A/edit?gid=1529230862#gid=1529230862",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1529230862,
+          "mode": "list",
+          "cachedResultName": "Students",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1teCb1RneLWHHLVPdpXQE2m6EOGfbhEAt-8KqSgxas-A/edit#gid=1529230862"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $('Webhook').item.json.body['Full Name'] }}",
+            "Email": "={{ $('Webhook').item.json.body['Email Address'] }}",
+            "Last Name": "Sir",
+            "Roll": "Corporate"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Roll",
+              "displayName": "Roll",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "b62401ad-d326-49cf-81a8-95cfb2dea591",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4H3M0kLr1u8cEcLw",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b29f4eb9481d4e80d474535c83857577eea4e99dc74d89dfd402e88ed1db9d97"
+  }
+}
